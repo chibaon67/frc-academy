@@ -7,8 +7,8 @@ import {
   getCompletedLessonsSnapshot,
   getServerCompletedLessonsSnapshot,
   parseCompletedLessonsSnapshot,
-  subscribeToProgressUpdates,
-} from "@/lib/progress";
+  subscribeToCompletedLessons,
+} from "@/lib/lesson-progress";
 
 type ModuleDashboardProps = {
   modules: LearningModule[];
@@ -20,7 +20,7 @@ export function ModuleDashboard({
   totalLessonCount,
 }: ModuleDashboardProps) {
   const completedLessonsSnapshot = useSyncExternalStore(
-    subscribeToProgressUpdates,
+    subscribeToCompletedLessons,
     getCompletedLessonsSnapshot,
     getServerCompletedLessonsSnapshot,
   );
