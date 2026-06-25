@@ -16,10 +16,10 @@ export const commandBasedModule: LearningModule = {
       objective:
         "Understand that commands represent robot actions and coordinate subsystem behavior.",
       estimatedMinutes: 10,
-      steps: [
+      exercises: [
         {
           id: "intro",
-          type: "introduction",
+          type: "learn",
           title: "What is a Command?",
           summary:
             "A command is a robot action: drive forward, intake, shoot, score, or move an arm.",
@@ -35,7 +35,7 @@ export const commandBasedModule: LearningModule = {
         },
         {
           id: "warm-up",
-          type: "reflection-question",
+          type: "reflection",
           title: "Warm-up question",
           required: true,
           prompt:
@@ -46,7 +46,7 @@ export const commandBasedModule: LearningModule = {
         },
         {
           id: "short-explanation",
-          type: "reading",
+          type: "learn",
           title: "Short explanation",
           body: [
             "A command represents an action the robot should perform. It is not the hardware itself.",
@@ -56,7 +56,7 @@ export const commandBasedModule: LearningModule = {
         },
         {
           id: "robot-container-bindings",
-          type: "reading",
+          type: "learn",
           title: "Button press to scheduled command",
           body: [
             "RobotContainer is where controller input gets bound to commands. A button press does not directly set a motor. It starts or schedules a command.",
@@ -75,8 +75,31 @@ driverController.a().whileTrue(
           },
         },
         {
+          id: "predict-a-button",
+          type: "predict-output",
+          title: "Predict the behavior",
+          required: true,
+          prompt:
+            "Read the binding. What happens while the driver holds the A button?",
+          codeExample: {
+            title: "RobotContainer.java",
+            language: "java",
+            code: `driverController.a().whileTrue(
+  new RunCommand(
+    () -> intake.runRollers(0.7),
+    intake
+  )
+);`,
+          },
+          expectedOutput:
+            "Holding A schedules the RunCommand, and the command asks the intake subsystem to runRollers at 0.7.",
+          requiredKeywords: ["schedules", "intake", "runRollers"],
+          placeholder:
+            "Example: Holding A schedules a command that asks intake to...",
+        },
+        {
           id: "ownership-checkpoint",
-          type: "checkpoint",
+          type: "review",
           title: "Checkpoint",
           required: true,
           prompt: "Confirm the ownership model before the quiz.",
@@ -86,10 +109,11 @@ driverController.a().whileTrue(
             "Commands coordinate subsystem behavior instead of owning hardware.",
             "RobotContainer binds controller input to commands.",
           ],
+          confirmLabel: "I can explain this ownership model.",
         },
         {
           id: "command-basics-quiz",
-          type: "multiple-choice-quiz",
+          type: "multiple-choice",
           title: "Multiple choice quiz",
           required: true,
           questions: [
@@ -151,7 +175,7 @@ driverController.a().whileTrue(
         },
         {
           id: "reflection",
-          type: "reflection-question",
+          type: "reflection",
           title: "Reflect",
           required: true,
           prompt:
@@ -162,7 +186,7 @@ driverController.a().whileTrue(
         },
         {
           id: "coding-practice",
-          type: "coding-exercise",
+          type: "fix-the-code",
           title: "Coding exercise prompt",
           required: true,
           prompt:
@@ -199,7 +223,7 @@ driverController.a().whileTrue(
         },
         {
           id: "mastery-challenge",
-          type: "coding-exercise",
+          type: "mini-project",
           title: "Mastery challenge",
           required: true,
           prompt:
@@ -236,10 +260,11 @@ driverController.a().whileTrue(
         },
         {
           id: "complete",
-          type: "lesson-complete",
+          type: "review",
           title: "Lesson complete",
           summary:
             "You can now describe a command as a robot action, explain why subsystems own hardware, and trace how RobotContainer binds a button press to a scheduled command.",
+          completesLesson: true,
         },
       ],
     },

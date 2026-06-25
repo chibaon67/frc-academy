@@ -22,6 +22,6 @@ export function getLessonStaticParams() {
   }));
 }
 
-export function getLessonStepCount(lesson: Lesson) {
-  return lesson.steps.length;
+export function getLessonExerciseCount(lesson: Lesson) {
+  return lesson.exercises.length;
 }

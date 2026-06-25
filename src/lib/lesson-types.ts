@@ -1,34 +1,31 @@
-export type StepType =
-  | "introduction"
-  | "reading"
-  | "multiple-choice-quiz"
-  | "reflection-question"
-  | "coding-exercise"
-  | "checkpoint"
-  | "lesson-complete";
+export type ExerciseType =
+  | "learn"
+  | "multiple-choice"
+  | "predict-output"
+  | "fix-the-code"
+  | "reflection"
+  | "mini-project"
+  | "review";
 
-type LessonStepBase = {
+type LessonExerciseBase = {
   id: string;
   title: string;
-  type: StepType;
+  type: ExerciseType;
   required?: boolean;
 };
 
-export type IntroductionStep = LessonStepBase & {
-  type: "introduction";
-  summary: string;
-  body?: string[];
-  learningGoals?: string[];
+export type CodeExample = {
+  title: string;
+  language: string;
+  code: string;
 };
 
-export type ReadingStep = LessonStepBase & {
-  type: "reading";
+export type LearnExercise = LessonExerciseBase & {
+  type: "learn";
+  summary?: string;
   body: string[];
-  codeExample?: {
-    title: string;
-    language: string;
-    code: string;
-  };
+  learningGoals?: string[];
+  codeExample?: CodeExample;
 };
 
 export type MultipleChoiceQuestion = {
@@ -42,16 +39,18 @@ export type MultipleChoiceQuestion = {
   explanation?: string;
 };
 
-export type MultipleChoiceQuizStep = LessonStepBase & {
-  type: "multiple-choice-quiz";
+export type MultipleChoiceExercise = LessonExerciseBase & {
+  type: "multiple-choice";
   questions: MultipleChoiceQuestion[];
 };
 
-export type ReflectionQuestionStep = LessonStepBase & {
-  type: "reflection-question";
+export type PredictOutputExercise = LessonExerciseBase & {
+  type: "predict-output";
   prompt: string;
+  codeExample: CodeExample;
+  expectedOutput: string;
+  requiredKeywords: string[];
   placeholder?: string;
-  minLength?: number;
 };
 
 export type CodingCheck = {
@@ -61,8 +60,7 @@ export type CodingCheck = {
   value: string;
 };
 
-export type CodingExerciseStep = LessonStepBase & {
-  type: "coding-exercise";
+type CodeExerciseFields = {
   prompt: string;
   instructions: string[];
   language: string;
@@ -70,26 +68,41 @@ export type CodingExerciseStep = LessonStepBase & {
   checks: CodingCheck[];
 };
 
-export type CheckpointStep = LessonStepBase & {
-  type: "checkpoint";
+export type FixTheCodeExercise = LessonExerciseBase &
+  CodeExerciseFields & {
+    type: "fix-the-code";
+  };
+
+export type MiniProjectExercise = LessonExerciseBase &
+  CodeExerciseFields & {
+    type: "mini-project";
+  };
+
+export type ReflectionExercise = LessonExerciseBase & {
+  type: "reflection";
   prompt: string;
-  items: string[];
+  placeholder?: string;
+  minLength?: number;
 };
 
-export type LessonCompleteStep = LessonStepBase & {
-  type: "lesson-complete";
-  summary: string;
+export type ReviewExercise = LessonExerciseBase & {
+  type: "review";
+  prompt?: string;
+  summary?: string;
+  items?: string[];
+  confirmLabel?: string;
+  completesLesson?: boolean;
   nextHref?: string;
 };
 
-export type LessonStep =
-  | IntroductionStep
-  | ReadingStep
-  | MultipleChoiceQuizStep
-  | ReflectionQuestionStep
-  | CodingExerciseStep
-  | CheckpointStep
-  | LessonCompleteStep;
+export type LessonExercise =
+  | LearnExercise
+  | MultipleChoiceExercise
+  | PredictOutputExercise
+  | FixTheCodeExercise
+  | ReflectionExercise
+  | MiniProjectExercise
+  | ReviewExercise;
 
 export type Lesson = {
   id: string;
@@ -100,7 +113,7 @@ export type Lesson = {
   href: string;
   objective: string;
   estimatedMinutes: number;
-  steps: LessonStep[];
+  exercises: LessonExercise[];
 };
 
 export type LearningModule = {

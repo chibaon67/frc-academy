@@ -3,13 +3,22 @@ export const PROGRESS_UPDATED_EVENT = "frc-academy-progress-updated";
 
 export type LessonProgress = {
   lessonId: string;
-  currentStepIndex: number;
-  completedStepIds: string[];
-  quizAnswers: Record<string, string>;
+  currentExerciseIndex: number;
+  completedExerciseIds: string[];
+  multipleChoiceAnswers: Record<string, string>;
+  predictOutputAnswers: Record<string, string>;
   reflections: Record<string, string>;
-  codingAnswers: Record<string, string>;
-  checkpoints: Record<string, boolean>;
+  codeAnswers: Record<string, string>;
+  reviews: Record<string, boolean>;
   completedAt?: string;
+};
+
+type LegacyLessonProgress = Partial<LessonProgress> & {
+  currentStepIndex?: unknown;
+  completedStepIds?: unknown;
+  quizAnswers?: unknown;
+  codingAnswers?: unknown;
+  checkpoints?: unknown;
 };
 
 type ProgressUpdatedDetail = {
@@ -27,21 +36,22 @@ function getLessonProgressKey(lessonId: string) {
 function createInitialLessonProgress(lessonId: string): LessonProgress {
   return {
     lessonId,
-    currentStepIndex: 0,
-    completedStepIds: [],
-    quizAnswers: {},
+    currentExerciseIndex: 0,
+    completedExerciseIds: [],
+    multipleChoiceAnswers: {},
+    predictOutputAnswers: {},
     reflections: {},
-    codingAnswers: {},
-    checkpoints: {},
+    codeAnswers: {},
+    reviews: {},
   };
 }
 
-function clampStepIndex(stepIndex: unknown, stepCount: number) {
-  if (!Number.isInteger(stepIndex) || typeof stepIndex !== "number") {
+function clampExerciseIndex(exerciseIndex: unknown, exerciseCount: number) {
+  if (!Number.isInteger(exerciseIndex) || typeof exerciseIndex !== "number") {
     return 0;
   }
 
-  return Math.min(Math.max(stepIndex, 0), Math.max(stepCount - 1, 0));
+  return Math.min(Math.max(exerciseIndex, 0), Math.max(exerciseCount - 1, 0));
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -62,36 +72,57 @@ function isBooleanRecord(value: unknown): value is Record<string, boolean> {
   );
 }
 
+function normalizeIdList(value: unknown) {
+  return Array.isArray(value)
+    ? value.filter((exerciseId) => typeof exerciseId === "string")
+    : [];
+}
+
 function normalizeLessonProgress(
   value: unknown,
   lessonId: string,
-  stepCount: number,
+  exerciseCount: number,
 ): LessonProgress {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return createInitialLessonProgress(lessonId);
   }
 
-  const progress = value as Partial<LessonProgress>;
-  const completedStepIds = Array.isArray(progress.completedStepIds)
-    ? progress.completedStepIds.filter((stepId) => typeof stepId === "string")
-    : [];
+  const progress = value as LegacyLessonProgress;
+  const currentExerciseIndex =
+    progress.currentExerciseIndex ?? progress.currentStepIndex;
+  const completedExerciseIds =
+    normalizeIdList(progress.completedExerciseIds).length > 0
+      ? normalizeIdList(progress.completedExerciseIds)
+      : normalizeIdList(progress.completedStepIds);
 
   return {
     lessonId,
-    currentStepIndex: clampStepIndex(progress.currentStepIndex, stepCount),
-    completedStepIds,
-    quizAnswers: isStringRecord(progress.quizAnswers)
-      ? progress.quizAnswers
+    currentExerciseIndex: clampExerciseIndex(
+      currentExerciseIndex,
+      exerciseCount,
+    ),
+    completedExerciseIds,
+    multipleChoiceAnswers: isStringRecord(progress.multipleChoiceAnswers)
+      ? progress.multipleChoiceAnswers
+      : isStringRecord(progress.quizAnswers)
+        ? progress.quizAnswers
+        : {},
+    predictOutputAnswers: isStringRecord(progress.predictOutputAnswers)
+      ? progress.predictOutputAnswers
       : {},
     reflections: isStringRecord(progress.reflections)
       ? progress.reflections
       : {},
-    codingAnswers: isStringRecord(progress.codingAnswers)
-      ? progress.codingAnswers
-      : {},
-    checkpoints: isBooleanRecord(progress.checkpoints)
-      ? progress.checkpoints
-      : {},
+    codeAnswers: isStringRecord(progress.codeAnswers)
+      ? progress.codeAnswers
+      : isStringRecord(progress.codingAnswers)
+        ? progress.codingAnswers
+        : {},
+    reviews: isBooleanRecord(progress.reviews)
+      ? progress.reviews
+      : isBooleanRecord(progress.checkpoints)
+        ? progress.checkpoints
+        : {},
     completedAt:
       typeof progress.completedAt === "string"
         ? progress.completedAt
@@ -114,10 +145,10 @@ function dispatchProgressUpdated(lessonId?: string) {
 export function parseLessonProgressSnapshot(
   snapshot: string,
   lessonId: string,
-  stepCount: number,
+  exerciseCount: number,
 ) {
   try {
-    return normalizeLessonProgress(JSON.parse(snapshot), lessonId, stepCount);
+    return normalizeLessonProgress(JSON.parse(snapshot), lessonId, exerciseCount);
   } catch {
     return createInitialLessonProgress(lessonId);
   }
@@ -171,18 +202,18 @@ export function subscribeToLessonProgress(
 
 export function saveLessonProgress(
   lessonId: string,
-  stepCount: number,
+  exerciseCount: number,
   updateProgress: (progress: LessonProgress) => LessonProgress,
 ) {
   const currentProgress = parseLessonProgressSnapshot(
     getLessonProgressSnapshot(lessonId),
     lessonId,
-    stepCount,
+    exerciseCount,
   );
   const nextProgress = normalizeLessonProgress(
     updateProgress(currentProgress),
     lessonId,
-    stepCount,
+    exerciseCount,
   );
 
   if (canUseStorage()) {
