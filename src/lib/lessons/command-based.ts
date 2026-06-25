@@ -15,51 +15,55 @@ export const commandBasedModule: LearningModule = {
       href: "/modules/command-based/lesson-1",
       objective:
         "Understand that commands represent robot actions and coordinate subsystem behavior.",
-      estimatedMinutes: 12,
+      estimatedMinutes: 10,
       steps: [
         {
           id: "intro",
           type: "introduction",
           title: "What is a Command?",
           summary:
-            "Commands are reusable robot actions. They tell subsystems what behavior to run and when that behavior should stop.",
+            "A command is a robot action: drive forward, intake, shoot, score, or move an arm.",
           body: [
-            "In command-based robot code, commands describe actions like driving, intaking, shooting, or moving an arm.",
-            "By the end of this lesson, you should be able to explain where hardware control belongs and how teleop actions get started.",
+            "You already know Java methods and objects. WPILib command-based code adds a structure for deciding which object owns hardware and which object represents driver intent.",
+            "In this lesson, focus on the handoff: controller input schedules a command, and the command coordinates subsystem behavior.",
           ],
           learningGoals: [
-            "Define a command as a robot action.",
-            "Identify why subsystems own hardware.",
-            "Explain what RobotContainer configures.",
+            "Explain what a command represents.",
+            "Separate command behavior from subsystem hardware ownership.",
+            "Trace how a button press schedules a command.",
           ],
         },
         {
-          id: "commands-represent-actions",
-          type: "reading",
-          title: "Commands represent actions",
-          body: [
-            "A command describes something the robot should do. Good commands read like driver intent: intake a game piece, drive to a pose, score high, or stop the shooter.",
-            "Commands should coordinate behavior. They should not become the permanent owner of motor controllers or sensors.",
-          ],
+          id: "warm-up",
+          type: "reflection-question",
+          title: "Warm-up question",
+          required: true,
+          prompt:
+            "A driver presses the A button and the intake starts. Before WPILib details, what objects do you think are involved?",
+          placeholder:
+            "Example: controller button, some intake object, and code that connects them...",
+          minLength: 20,
         },
         {
-          id: "subsystems-own-hardware",
+          id: "short-explanation",
           type: "reading",
-          title: "Subsystems own hardware",
+          title: "Short explanation",
           body: [
-            "A subsystem represents a robot mechanism. It owns motor controllers, sensors, and low-level methods that make that mechanism move safely and consistently.",
-            "Commands ask subsystems to do work. For example, an intake command can call an intake subsystem method instead of directly setting a motor from the command.",
+            "A command represents an action the robot should perform. It is not the hardware itself.",
+            "A subsystem owns hardware for one mechanism: motors, sensors, and low-level methods. For example, an Intake subsystem owns the intake motor and exposes methods like runRollers or stop.",
+            "A command coordinates subsystem behavior. It asks the subsystem to do work, and WPILib schedules that command when a trigger or button binding says it should run.",
           ],
         },
         {
           id: "robot-container-bindings",
           type: "reading",
-          title: "RobotContainer binds triggers to commands",
+          title: "Button press to scheduled command",
           body: [
-            "RobotContainer is where a command-based project is assembled. It creates subsystems, configures commands, and connects controller buttons or triggers to the commands that should run.",
+            "RobotContainer is where controller input gets bound to commands. A button press does not directly set a motor. It starts or schedules a command.",
+            "The command then calls subsystem methods. The subsystem owns the hardware details.",
           ],
           codeExample: {
-            title: "Example teleop binding",
+            title: "A button schedules an action",
             language: "java",
             code: `// RobotContainer.java
 driverController.a().whileTrue(
@@ -71,11 +75,36 @@ driverController.a().whileTrue(
           },
         },
         {
+          id: "ownership-checkpoint",
+          type: "checkpoint",
+          title: "Checkpoint",
+          required: true,
+          prompt: "Confirm the ownership model before the quiz.",
+          items: [
+            "Commands represent robot actions.",
+            "Subsystems own motors and sensors.",
+            "Commands coordinate subsystem behavior instead of owning hardware.",
+            "RobotContainer binds controller input to commands.",
+          ],
+        },
+        {
           id: "command-basics-quiz",
           type: "multiple-choice-quiz",
-          title: "Check your understanding",
+          title: "Multiple choice quiz",
           required: true,
           questions: [
+            {
+              id: "command-purpose",
+              prompt: "What does a command represent?",
+              correctChoiceId: "robot-action",
+              choices: [
+                { id: "robot-action", label: "A robot action" },
+                { id: "motor-port", label: "A motor controller port" },
+                { id: "driver-station", label: "A Driver Station tab" },
+              ],
+              explanation:
+                "Commands describe actions such as intaking, driving, or shooting.",
+            },
             {
               id: "hardware-owner",
               prompt: "Who should directly control motor hardware?",
@@ -90,7 +119,7 @@ driverController.a().whileTrue(
             },
             {
               id: "teleop-start",
-              prompt: "What starts a command in teleop?",
+              prompt: "What starts or schedules a command in teleop?",
               correctChoiceId: "trigger-binding",
               choices: [
                 { id: "trigger-binding", label: "Trigger/button binding" },
@@ -126,18 +155,18 @@ driverController.a().whileTrue(
           title: "Reflect",
           required: true,
           prompt:
-            "In your own words, why is it useful for commands to ask subsystems to do work instead of controlling motors directly?",
+            "In your own words, explain why a command should call subsystem methods instead of directly controlling motors.",
           placeholder:
-            "Commands stay focused on actions, while subsystems protect hardware details...",
+            "Commands stay focused on the action, while subsystems own the motor details...",
           minLength: 30,
         },
         {
           id: "coding-practice",
           type: "coding-exercise",
-          title: "Build a command binding",
+          title: "Coding exercise prompt",
           required: true,
           prompt:
-            "Complete the binding so holding the A button runs the intake rollers.",
+            "Complete the RobotContainer binding so holding the A button schedules a command that runs the intake rollers.",
           language: "java",
           starterCode: `driverController.a().whileTrue(
   // TODO: create a command here
@@ -169,15 +198,40 @@ driverController.a().whileTrue(
           ],
         },
         {
-          id: "checkpoint",
-          type: "checkpoint",
-          title: "Checkpoint",
+          id: "mastery-challenge",
+          type: "coding-exercise",
+          title: "Mastery challenge",
           required: true,
-          prompt: "Confirm you can explain the command-based responsibilities.",
-          items: [
-            "Commands represent robot actions.",
-            "Subsystems own hardware.",
-            "RobotContainer connects controller triggers to commands.",
+          prompt:
+            "Apply the same pattern to a different action: holding the B button should schedule a command that asks the shooter subsystem to run at 3000 RPM.",
+          language: "java",
+          starterCode: `driverController.b().whileTrue(
+  // TODO: schedule the shooter action
+);`,
+          instructions: [
+            "Keep this binding in RobotContainer.",
+            "Use a command to represent the shooter action.",
+            "Call a method on the shooter subsystem instead of controlling hardware here.",
+          ],
+          checks: [
+            {
+              id: "challenge-run-command",
+              kind: "includes",
+              label: "Creates a RunCommand",
+              value: "new RunCommand",
+            },
+            {
+              id: "challenge-shooter",
+              kind: "includes",
+              label: "Uses the shooter subsystem",
+              value: "shooter",
+            },
+            {
+              id: "challenge-rpm",
+              kind: "includes",
+              label: "Asks for 3000 RPM",
+              value: "3000",
+            },
           ],
         },
         {
@@ -185,7 +239,7 @@ driverController.a().whileTrue(
           type: "lesson-complete",
           title: "Lesson complete",
           summary:
-            "You can now explain what commands do, why subsystems own hardware, and how RobotContainer starts commands from controller bindings.",
+            "You can now describe a command as a robot action, explain why subsystems own hardware, and trace how RobotContainer binds a button press to a scheduled command.",
         },
       ],
     },
